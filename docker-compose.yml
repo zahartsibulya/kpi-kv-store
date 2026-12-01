@@ -113,9 +113,82 @@ services:
     networks:
       - kv-net
 
+  # --- SHARD 3 (1 Leader + 2 Followers) ---
+  shard-3-leader:
+    build: ./shard
+    container_name: kv-shard-3-leader
+    environment:
+      - SHARD_ID=shard-3
+      - NODE_ID=shard-3-leader
+      - ROLE=leader
+      - NODE_URL=http://shard-3-leader:8001
+      - COORDINATOR_URL=http://coordinator:8000
+    volumes:
+      - shard3-data:/data
+    depends_on:
+      - coordinator
+    networks:
+      - kv-net
+
+  shard-3-follower-1:
+    build: ./shard
+    container_name: kv-shard-3-follower-1
+    environment:
+      - SHARD_ID=shard-3
+      - NODE_ID=shard-3-follower-1
+      - ROLE=follower
+      - NODE_URL=http://shard-3-follower-1:8001
+      - LEADER_URL=http://shard-3-leader:8001
+      - COORDINATOR_URL=http://coordinator:8000
+    volumes:
+      - shard3-data:/data
+    depends_on:
+      - coordinator
+      - shard-3-leader
+    networks:
+      - kv-net
+
+  shard-3-follower-2:
+    build: ./shard
+    container_name: kv-shard-3-follower-2
+    environment:
+      - SHARD_ID=shard-3
+      - NODE_ID=shard-3-follower-2
+      - ROLE=follower
+      - NODE_URL=http://shard-3-follower-2:8001
+      - LEADER_URL=http://shard-3-leader:8001
+      - COORDINATOR_URL=http://coordinator:8000
+    volumes:
+      - shard3-data:/data
+    depends_on:
+      - coordinator
+      - shard-3-leader
+    networks:
+      - kv-net
+
+  shard-3-follower-3:
+    build: ./shard
+    container_name: kv-shard-3-follower-3
+    environment:
+      - SHARD_ID=shard-3
+      - NODE_ID=shard-3-follower-3
+      - ROLE=follower
+      - NODE_URL=http://shard-3-follower-3:8001
+      - LEADER_URL=http://shard-3-leader:8001
+      - COORDINATOR_URL=http://coordinator:8000
+    volumes:
+      - shard3-data:/data
+    depends_on:
+      - coordinator
+      - shard-3-leader
+    networks:
+      - kv-net
+
+
 volumes:
   shard1-data:
   shard2-data:
+  shard3-data:
 
 networks:
   kv-net:
